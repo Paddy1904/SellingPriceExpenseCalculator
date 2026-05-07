@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Project Specific
+input/
+output/
+.vscode/
+
+# Excel Temporary Files
+~$*.xlsx

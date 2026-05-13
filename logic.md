@@ -39,27 +39,24 @@ The tool calculates a final selling price by starting with the most favorable ba
 
 The script processes each row using the following sequential steps:
 
-### 1. Base Price Selection
-The system first determines the starting price.
-*   **Rule**: If `Promotion Price` is greater than 0, it is used. Otherwise, the standard `Buy Price` is used.
+### 1. Total Buy Price Calculation
+The system determines the total cost including all overheads, using the most favorable base price.
+*   **Base Price Final**: If `Promotion Price` is greater than 0, it is used instead of `Base Price`. Else take `Base Price`.
+*   **Formula**: `Total Buy Price` = `Base Price Final` + `Fixdropship` + `Shipping` + `Other Charges`.
 
-### 2. Initial Total Buy Price
-We calculate the raw cost including all overheads.
-*   **Formula**: `Base Price` + `Shipping` + `Fixdropship` + `Other Charges`.
+### 2. Break Even Calculation
+Break even is calculated to cover the commission costs.
+*   **Formula**: `Break Even` = `round(Total Buy Price / (1 - Commission%), 2)`
 
-### 3. MAP (Minimum Advertised Price) Adjustment
-We ensure the price does not fall below the manufacturer's floor.
-*   **Logic**: If the calculated `Initial Total Buy Price` is lower than the `MAP`, we set the `Total Buy Price` to equal the `MAP`.
+### 3. Calculated Selling Price
+The final selling price is determined based on the Break Even value compared to the MAP (Minimum Advertised Price).
+*   **Condition**:
+    *   If `Break Even` > `MAP`:
+        *   `Calculated Selling Price` = `round(Total Buy Price / (1 - Commission% - Profit%), 2)`
+    *   Else:
+        *   `Calculated Selling Price` = `MAP`
 
-### 4. Break Even Calculation (Commission)
-Commission is calculated as a **percentage** of the `Total Buy Price`.
-*   **Formula**: `Break Even` = `Total Buy Price` + (`Total Buy Price` * (`Commission` / 100))
-
-### 5. Final Selling Price (Profit)
-Profit is calculated as a **percentage** of the `Break Even` price.
-*   **Formula**: `Selling Price` = `Break Even` + (`Break Even` * (`Profit` / 100))
-
-### 6. Final Cleanup & Formatting
-*   **Rounding**: The final `Selling Price` is rounded to **2 decimal places**.
-*   **Column Management**: The temporary "Base Price" column is removed.
-*   **Comparison**: The original "Selling Price" from your input is preserved and renamed to `Previous Selling Price` for easy comparison.
+### 4. Final Cleanup & Formatting
+*   **Comparison**: The original "Selling Price" from your input is preserved and renamed to `Current Selling Price` for easy comparison.
+*   **Column Management**: The temporary calculation columns (Total Buy Price, Break Even) are maintained for transparency in the output Excel.
+*   **Positioning**: The `Calculated Selling Price` is placed immediately next to the `Current Selling Price`.
